@@ -103,6 +103,12 @@
 
   function sessionPages(s) { return Math.max(0, s.to - s.from); }
 
+  /* Undo the bookmark move of a deleted session, if it was the latest one for the book. */
+  function dropSession(book, session) {
+    if (book.page !== session.to || book.status === 'done') return book;
+    return Object.assign({}, book, { page: session.from });
+  }
+
   /* Pages read per day, as { 'YYYY-MM-DD': pages }. */
   function pagesByDay(sessions) {
     var map = {};
@@ -401,7 +407,7 @@
     iso: iso, parseDay: parseDay, addDays: addDays, daysBetween: daysBetween, dayOfYear: dayOfYear, uid: uid,
     coverFor: coverFor, initials: initials, makeBook: makeBook, setStatus: setStatus,
     progress: progress, pagesLeft: pagesLeft,
-    logReading: logReading, sessionPages: sessionPages, pagesByDay: pagesByDay,
+    logReading: logReading, sessionPages: sessionPages, dropSession: dropSession, pagesByDay: pagesByDay,
     pace: pace, speed: speed, forecast: forecast, streak: streak,
     finishedIn: finishedIn, goalStatus: goalStatus, yearStats: yearStats, years: years,
     normal: normal, search: search, sortBooks: sortBooks, counts: counts, addNote: addNote,

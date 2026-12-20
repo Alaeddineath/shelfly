@@ -1,7 +1,10 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const I = require('../i18n.js');
+const C = require('../core.js');
 
 const langs = Object.keys(I.LANGS);
 const en = I.STRINGS.en;
@@ -43,4 +46,19 @@ test('missing keys fall back to English, then to the key itself', () => {
   assert.equal(I.t('xx', 'addBook'), 'Add a book');
   assert.equal(I.t('fr', 'no_such_key'), 'no_such_key');
   assert.equal(I.t('en', 'pageOf', { p: 3, t: 9 }), 'Page 3 of 9');
+});
+
+test('every string the page asks for exists', () => {
+  const root = path.join(__dirname, '..');
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const used = new Set();
+  for (const m of app.matchAll(/\bt\('([a-zA-Z_]+)'(?!\s*\+)/g)) used.add(m[1]);
+  for (const m of html.matchAll(/data-i18n(?:-title|-aria|-ph)?="(\w+)"/g)) used.add(m[1]);
+  C.STATUSES.concat(['all']).forEach((s) => { used.add('shelf_' + s); used.add('emptyShelf_' + s); });
+  C.SORTS.forEach((s) => used.add('sort_' + s));
+  C.COVERS.forEach((c) => used.add('cover_' + c));
+  ['system', 'light', 'dark'].forEach((k) => used.add('theme_' + k));
+  const missing = [...used].filter((k) => !(k in en));
+  assert.deepEqual(missing, []);
 });

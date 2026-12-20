@@ -56,6 +56,14 @@ test('logging reading moves the bookmark forward only', () => {
   assert.equal(end.finished, true);
 });
 
+test('deleting the latest session moves the bookmark back', () => {
+  const b = C.makeBook({ title: 'A', pages: 100, status: 'reading' }, TODAY);
+  const r = C.logReading(b, 30, 0, TODAY);
+  assert.equal(C.dropSession(r.book, r.session).page, 0);
+  const r2 = C.logReading(r.book, 50, 0, TODAY);
+  assert.equal(C.dropSession(r2.book, r.session).page, 50, 'an older session leaves the bookmark alone');
+});
+
 test('pace averages over the window, but not before the first session', () => {
   const s = [sess('a', '2026-12-19', 0, 30), sess('a', '2026-12-20', 30, 50)];
   assert.equal(C.pace(s, TODAY, 14), 25);

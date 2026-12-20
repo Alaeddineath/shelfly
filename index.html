@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shelfly: a reading tracker that tells you when you'll finish</title>
+  <meta name="description" content="Log your pages, see when you'll finish each book, keep your notes and quotes, and stay on track for your yearly goal. Private and offline.">
+  <meta name="theme-color" content="#7a3e5c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/maskable.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Apply the saved theme before the page paints, to avoid a flash.
+    try {
+      var p = JSON.parse(localStorage.getItem('shelfly.prefs') || '{}');
+      if (p.theme === 'light' || p.theme === 'dark') document.documentElement.dataset.theme = p.theme;
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skipLink">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="#/" aria-label="Shelfly">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="6" y="8" width="9" height="32" rx="2.5" fill="currentColor"/>
+        <rect x="17" y="12" width="9" height="28" rx="2.5" fill="currentColor" opacity=".7"/>
+        <rect x="28.5" y="9" width="9" height="31" rx="2.5" fill="currentColor" transform="rotate(14 33 24.5)"/>
+        <rect x="4" y="40" width="40" height="3.5" rx="1.75" fill="currentColor"/>
+      </svg>
+      <span class="brand-text"><strong>Shelfly</strong><small data-i18n="tagline">Know when you'll finish</small></span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#/" id="nav-library" data-i18n="library">Library</a>
+      <a href="#/stats" id="nav-stats" data-i18n="stats">Stats</a>
+    </nav>
+    <div class="top-tools">
+      <label class="sr" for="lang" data-i18n="language">Language</label>
+      <select id="lang" class="lang-select"></select>
+      <button class="icon-btn" id="theme-btn" type="button" data-i18n-title="toggleTheme" data-i18n-aria="toggleTheme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+      </button>
+      <button class="icon-btn" id="settings-btn" type="button" data-i18n-title="settings" data-i18n-aria="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="view-library" class="view" hidden></section>
+    <section id="view-book" class="view" hidden></section>
+    <section id="view-stats" class="view" hidden></section>
+  </main>
+
+  <button class="fab" id="add-btn" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <span data-i18n="addBook">Add a book</span>
+  </button>
+
+  <div class="timer-bar" id="timer-bar" hidden role="status">
+    <span class="timer-dot" aria-hidden="true"></span>
+    <span class="timer-text"><small data-i18n="readingNow">Reading now</small><strong id="timer-title"></strong></span>
+    <span class="timer-clock" id="timer-clock">0:00</span>
+    <button type="button" class="btn small primary" id="timer-stop" data-i18n="stopLog">Stop and log</button>
+    <button type="button" class="icon-btn small" id="timer-cancel" data-i18n-title="discardTimer" data-i18n-aria="discardTimer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <!-- Add or edit a book -->
+  <dialog id="book-dialog" aria-labelledby="book-dialog-title">
+    <form method="dialog" id="book-form" novalidate>
+      <header class="dlg-head">
+        <h2 id="book-dialog-title" data-i18n="addBook">Add a book</h2>
+        <button class="icon-btn" value="cancel" formnovalidate data-i18n-aria="close" data-i18n-title="close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="dlg-body book-form-body">
+        <div class="cover-preview" id="cover-preview" aria-hidden="true"></div>
+        <div class="fields">
+          <label class="field"><span data-i18n="title">Title</span>
+            <input id="f-title" name="title" required maxlength="200" autocomplete="off" data-i18n-ph="titlePh"></label>
+          <p class="field-error" id="title-error" hidden data-i18n="titleNeeded">Give the book a title.</p>
+          <label class="field"><span data-i18n="author">Author</span>
+            <input id="f-author" name="author" maxlength="160" autocomplete="off" data-i18n-ph="authorPh"></label>
+          <div class="row">
+            <label class="field"><span data-i18n="pages">Pages</span>
+              <input id="f-pages" name="pages" type="number" inputmode="numeric" min="0" max="20000" placeholder="320"></label>
+            <label class="field"><span data-i18n="shelf">Shelf</span>
+              <select id="f-status" name="status"></select></label>
+          </div>
+          <label class="field" id="f-finished-wrap" hidden><span data-i18n="finishedOn">Finished on</span>
+            <input id="f-finished" name="finished" type="date"></label>
+          <fieldset class="field swatches">
+            <legend data-i18n="coverColour">Cover colour</legend>
+            <div id="f-covers" class="swatch-row"></div>
+          </fieldset>
+        </div>
+      </div>
+      <footer class="dlg-foot">
+        <button type="button" class="btn ghost danger" id="book-delete" hidden data-i18n="deleteBook">Delete book</button>
+        <span class="spacer"></span>
+        <button class="btn ghost" value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
+        <button class="btn primary" id="book-save" value="save" data-i18n="save">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Log reading -->
+  <dialog id="log-dialog" aria-labelledby="log-dialog-title">
+    <form method="dialog" id="log-form" novalidate>
+      <header class="dlg-head">
+        <div>
+          <h2 id="log-dialog-title" data-i18n="logReading">Log reading</h2>
+          <p class="dlg-sub" id="log-book"></p>
+        </div>
+        <button class="icon-btn" value="cancel" formnovalidate data-i18n-aria="close" data-i18n-title="close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="dlg-body">
+        <label class="field big"><span data-i18n="nowOnPage">I'm now on page</span>
+          <input id="l-page" type="number" inputmode="numeric" min="0" required></label>
+        <div class="quick" id="l-quick" role="group" data-i18n-aria="quickAdd"></div>
+        <p class="log-preview" id="l-preview" aria-live="polite"></p>
+        <div class="row">
+          <label class="field"><span data-i18n="minutesOpt">Minutes (optional)</span>
+            <input id="l-minutes" type="number" inputmode="numeric" min="0" max="1440" placeholder="30"></label>
+          <label class="field"><span data-i18n="day">Day</span>
+            <input id="l-date" type="date"></label>
+        </div>
+      </div>
+      <footer class="dlg-foot">
+        <span class="spacer"></span>
+        <button class="btn ghost" value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
+        <button class="btn primary" id="log-save" value="save" data-i18n="save">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Settings -->
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog">
+      <header class="dlg-head">
+        <h2 id="settings-title" data-i18n="settings">Settings</h2>
+        <button class="icon-btn" value="close" data-i18n-aria="close" data-i18n-title="close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div class="dlg-body settings">
+        <section>
+          <h3 data-i18n="theme">Theme</h3>
+          <div class="seg" id="theme-seg" role="radiogroup" data-i18n-aria="theme"></div>
+        </section>
+        <section>
+          <h3 data-i18n="importTitle">Bring your books</h3>
+          <p class="hint" data-i18n="importHint">Import the library you exported from Goodreads or StoryGraph. Books you already have are skipped.</p>
+          <button type="button" class="btn" id="import-csv-btn" data-i18n="importCsv">Import a CSV file</button>
+          <input type="file" id="import-csv" accept=".csv,text/csv" hidden>
+        </section>
+        <section>
+          <h3 data-i18n="backup">Backup</h3>
+          <div class="btn-row">
+            <button type="button" class="btn" id="export-btn" data-i18n="exportData">Save a backup</button>
+            <button type="button" class="btn" id="import-btn" data-i18n="importData">Restore a backup</button>
+            <input type="file" id="import-file" accept=".json,application/json" hidden>
+          </div>
+        </section>
+        <section>
+          <button type="button" class="btn ghost danger" id="erase-btn" data-i18n="eraseAll">Erase everything</button>
+          <p class="hint" data-i18n="privacy">Your books stay on this device. Nothing is sent anywhere.</p>
+          <p class="hint" data-i18n="keys">Keys: N new book, / search, Esc close.</p>
+          <p class="hint" id="offline-note" hidden data-i18n="offlineReady">Ready to work offline</p>
+        </section>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-text"></span>
+    <button type="button" class="toast-btn" id="toast-undo" hidden data-i18n="undo">Undo</button>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
