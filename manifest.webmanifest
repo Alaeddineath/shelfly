@@ -1,0 +1,14 @@
+{
+  "name": "Shelfly: reading tracker",
+  "short_name": "Shelfly",
+  "description": "Log your pages and Shelfly tells you when you'll finish each book. Notes, quotes and a yearly goal. Private and offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f1ea",
+  "theme_color": "#7a3e5c",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
