@@ -203,7 +203,7 @@
 
     var html = '<div class="lib-head"><h1>' + esc(t('library')) + '</h1><div class="chips">' +
       '<span class="chip"><b>' + num(pagesToday) + '</b> ' + esc(t('pagesToday', { n: pagesToday })) + '</span>' +
-      '<span class="chip' + (st.current ? ' hot' : '') + '">' + esc(t('streakN', { n: st.current })) + '</span>' +
+      streakChip(st, pagesToday) +
       (g.goal ? '<a class="chip link" href="#/stats">' + esc(t('goalChip', { d: num(g.done), g: num(g.goal) })) + '</a>' : '') +
       '</div></div>';
 
@@ -228,6 +228,13 @@
 
     v.innerHTML = html;
     renderGrid();
+  }
+
+  /* The streak chip nudges gently when today's reading would keep or start a streak. */
+  function streakChip(st, pagesToday) {
+    if (!st.current) return '<span class="chip">' + esc(t('startStreak')) + '</span>';
+    if (!pagesToday) return '<span class="chip warn">' + esc(t('keepStreak', { n: st.current })) + '</span>';
+    return '<span class="chip hot">' + esc(t('streakN', { n: st.current })) + '</span>';
   }
 
   function nowCard(b) {

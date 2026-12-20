@@ -160,6 +160,7 @@ body.has-timer .fab { bottom: calc(96px + env(safe-area-inset-bottom)); }
 .chip { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: .9rem; color: var(--muted); text-decoration: none; }
 .chip b { color: var(--text); }
 .chip.hot { color: var(--hot); border-color: color-mix(in srgb, var(--hot) 35%, var(--line)); }
+.chip.warn { color: var(--accent); border-style: dashed; border-color: var(--accent-2); }
 .chip.link:hover { border-color: var(--accent-2); color: var(--accent); }
 .sec-title { font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 6px 0 10px; }
 

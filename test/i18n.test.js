@@ -40,6 +40,8 @@ test('plural forms follow each language', () => {
   assert.equal(I.t('ar', 'pagesN', { n: 5 }), '5 صفحات');
   assert.equal(I.t('ar', 'pagesN', { n: 11 }), '11 صفحة');
   assert.equal(I.t('ar', 'booksN', { n: 100 }), '100 كتاب');
+  assert.equal(I.t('fr', 'keepStreak', { n: 3 }), 'Lisez aujourd’hui pour garder votre série de 3 jours');
+  assert.equal(I.t('ar', 'keepStreak', { n: 2 }), 'اقرأ اليوم لتحافظ على سلسلة يومين');
 });
 
 test('missing keys fall back to English, then to the key itself', () => {
